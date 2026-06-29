@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Pseudonymes Chimiques</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-color: #10b981;
+            --accent-hover: #059669;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 420px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        .pseudo-display {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--accent-color);
+            background-color: rgba(16, 185, 129, 0.05);
+            border: 2px dashed rgba(16, 185, 129, 0.2);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            min-height: 42px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+        }
+
+        .info-box {
+            display: none;
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 32px;
+            text-align: left;
+            font-size: 13.5px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .info-title {
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .symbol-badge {
+            background-color: var(--accent-color);
+            color: #0f172a;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .anecdote {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .copy-toast {
+            display: none;
+            color: #10b981;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 12px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: #0f172a;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Ton identifiant</h1>
+        <p class="subtitle">Génères ton pseudonyme unique pour l'analyse des données.</p>
+        
+        <div class="pseudo-display" id="pseudoBox">Cliquer pour générer</div>
+        
+        <div class="info-box" id="infoBox">
+            <div class="info-title">
+                <span id="elemName"></span> 
+                <span class="symbol-badge" id="elemSymbol"></span>
+            </div>
+            <div id="elemDesc"></div>
+            <div class="anecdote" id="elemAnacdote"></div>
+        </div>
+        
+        <button onclick="generatePseudo()">Générer l'identifiant</button>
+        <div class="copy-toast" id="copyToast">✓ Pseudo copié dans le presse-papier !</div>
+    </div>
+
+    <script>
+        // Data des éléments (Nom latin, Symbole, Description, Anecdote)
+        const elements = [
+            { name: "Hydrogenium", sym: "H", desc: "Le plus léger, simple et abondant de tout l'Univers.", anecdote: "Chaque atome d'hydrogène dans ton corps a près de 13,8 milliards d'années, né juste après le Big Bang." },
+            { name: "Helium", sym: "He", desc: "Un gaz noble totalement inerte qui refuse de se lier aux autres.", anecdote: "Il a été découvert dans la couronne du Soleil lors d'une éclipse avant même d'être trouvé sur Terre." },
+            { name: "Lithium", sym: "Li", desc: "Le métal solide le plus léger du tableau périodique.", anecdote: "Si léger qu'il peut flotter sur l'eau (avant d'y réagir violemment)." },
+            { name: "Beryllium", sym: "Be", desc: "Métal rare, léger mais extrêmement rigide, hautement toxique.", anecdote: "Il est tellement transparent aux rayons X qu'on l'utilise pour fabriquer les fenêtres des tubes émetteurs de radiologie." },
+            { name: "Borium", sym: "B", desc: "Métalloïde dur utilisé pour renforcer les structures de haute technologie.", anecdote: "Ajouté au verre (borosilicate), il lui permet de résister aux chocs thermiques massifs. C'est le secret des plats Pyrex." },
+            { name: "Carbonium", sym: "C", desc: "L'élément de base indispensable à toute la chimie du vivant.", anecdote: "Ton corps est constitué à 18% de carbone. Les diamants et la mine de ton crayon sont faits du même carbone." },
+            { name: "Nitrogenium", sym: "N", desc: "Gaz invisible constituant la majeure partie de notre atmosphère.", anecdote: "Il représente 78% de l'air que l'on respire, agissant comme un tampon pour diluer l'oxygène." },
+            { name: "Oxygenium", sym: "O", desc: "L'oxydant ultra-réactif qui alimente notre respiration cellulaire.", anecdote: "Sous sa forme liquide (à -183°C), l'oxygène devient bleu pâle et est fortement magnétique." },
+            { name: "Fluorium", sym: "F", desc: "Le plus réactif et électronégatif de tous les éléments chimiques.", anecdote: "Il est tellement agressif qu'il fait brûler instantanément l'eau, le verre et même l'amiante au moindre contact." },
+            { name: "Neon", sym: "Ne", desc: "Gaz rare qui brille d'un rouge-orangé intense lorsqu'il est traversé par un courant.", anecdote: "Bien qu'il soit très rare sur Terre, c'est le cinquième élément le plus abondant de l'Univers." },
+            { name: "Natrium", sym: "Na", desc: "Métal alcalin mou d'un blanc argenté, ultra-réactif à l'humidité.", anecdote: "C'est le composant principal du sel de table (Chlorure de Sodium), mais pur, il explose au contact de l'eau." },
+            { name: "Magnesium", sym: "Mg", desc: "Métal léger essentiel au fonctionnement de nos enzymes et muscles.", anecdote: "Il brûle avec une lumière blanche tellement aveuglante qu'il servait de premier 'flash' en photographie." },
+            { name: "Aluminium", sym: "Al", desc: "Métal pauvre, extrêmement léger et totalement inaltérable à l'air.", anecdote: "Au XIXe siècle, il était si difficile à extraire qu'il était considéré comme plus précieux que l'or. Napoléon III en avait des couverts d'apparat." },
+            { name: "Silicium", sym: "Si", desc: "Métalloïde abondant, pilier de la roche terrestre et de l'électronique.", anecdote: "C'est la base de tous les processeurs informatiques et puces électroniques de la planète (la fameuse Silicon Valley)." },
+            { name: "Phosphorus", sym: "P", desc: "Non-métal indispensable à la structure de notre ADN et de l'ATP.", anecdote: "Découvert en 1669 par un alchimiste qui distillait... de l'urine humaine en cherchant la pierre philosophale." },
+            { name: "Sulfur", sym: "S", desc: "Élément solide jaune clair associé aux structures protéiques.", anecdote: "Pur, il est totalement inodore. L'odeur d'œuf pourri vient de sa liaison avec l'hydrogène (H₂S)." },
+            { name: "Chlorum", sym: "Cl", desc: "Gaz jaune-verdâtre étouffant, puissant désinfectant biologique.", anecdote: "À l'état pur, c'est un poison mortel qui fut utilisé comme arme chimique en 1915, mais combiné au sodium, il donne le sel de cuisine." },
+            { name: "Argon", sym: "Ar", desc: "Le plus abondant des gaz nobles de l'atmosphère terrestre.", anecdote: "On l'utilise pour remplir l'espace entre les doubles vitrages afin de bloquer le froid, car il est bien moins conducteur que l'air." },
+            { name: "Kalium", sym: "K", desc: "Métal alcalin indispensable à la conduction nerveuse et cardiaque.", anecdote: "Une variation infime de sa concentration dans le sang (kaliémie) peut provoquer un arrêt cardiaque immédiat." },
+            { name: "Calcio", sym: "Ca", desc: "Métal grisâtre, principal composant de nos os et de nos dents.", anecdote: "Les ions calcium jouent également un rôle critique : ce sont eux qui déclenchent le signal de contraction de chaque cellule musculaire." },
+            { name: "Titanium", sym: "Ti", desc: "Métal ultra-résistant, léger et totalement biocompatible.", anecdote: "Comme le corps humain ne le rejette jamais, on l'utilise pour fabriquer les broches, plaques et prothèses de hanche en chirurgie." },
+            { name: "Vanadium", sym: "V", desc: "Métal dur et malléable utilisé pour forger des aciers indestructibles.", anecdote: "Il doit son nom à Vanadis, la déesse scandinave de la beauté, en raison des couleurs magnifiques de ses composés chimiques." },
+            { name: "Chromium", sym: "Cr", desc: "Métal dur et brillant qui résiste exceptionnellement bien à la corrosion.", anecdote: "C'est lui qui donne leur couleur verte aux émeraudes et leur couleur rouge éclatante aux rubis." },
+            { name: "Manganum", sym: "Mn", desc: "Métal de transition indispensable à la détoxification cellulaire.", anecdote: "Les peintres de la préhistoire l'utilisaient déjà sous forme de dioxyde de manganèse pour obtenir les pigments noirs des grottes de Lascaux." },
+            { name: "Ferrum", sym: "Fe", desc: "Métal de transition lourd, pilier de l'industrie et de notre sang.", anecdote: "C'est lui, au cœur de ton hémoglobine, qui se lie à l'oxygène et donne sa couleur rouge à ton sang." },
+            { name: "Cobaltum", sym: "Co", desc: "Métal ferromagnétique dur, essentiel à la structure de la vitamine B12.", anecdote: "Son nom vient de 'K strandsobold' (lutin malveillant en allemand), car les mineurs croyaient que ce minerai difficile à fondre était ensorcelé." },
+            { name: "Niccolum", sym: "Ni", desc: "Métal blanc argenté hautement résistant à l'oxydation.", anecdote: "Le noyau de la Terre est une boule géante de métal en fusion composée principalement de Fer et de Nickel." },
+            { name: "Cuprum", sym: "Cu", desc: "Métal rouge-orangé, excellent conducteur électrique et thermique.", anecdote: "Le sang des poulpes et des crustacés utilise du cuivre (hémocyanine) au lieu du fer, ce qui rend leur sang bleu." },
+            { name: "Zincum", sym: "Zn", desc: "Métal bleuté essentiel à la croissance et aux défenses immunitaires.", anecdote: "On l'utilise pour 'galvaniser' l'acier, c'est-à-dire qu'il se sacrifie en rouillant à la place du fer pour le protéger." },
+            { name: "Arsenicum", sym: "As", desc: "Métalloïde grisâtre, célèbre poison historique de l'Antiquité.", anecdote: "À très faible dose, il a pourtant été utilisé pendant des siècles comme tonique médical avant la découverte de sa toxicité extrême." },
+            { name: "Bromum", sym: "Br", desc: "Le seul élément non-métallique liquide à température ambiante.", anecdote: "Son nom vient du grec 'bromos' qui signifie 'puanteur', en raison de son odeur suffocante et ultra-irritante." },
+            { name: "Krypton", sym: "Kr", desc: "Gaz rare et lourd utilisé dans les éclairages de haute performance.", anecdote: "Il a servi à définir la longueur exacte d'un mètre étalon dans le système international entre 1960 et 1983." },
+            { name: "Rubidium", sym: "Rb", desc: "Métal alcalin argenté qui s'enflamme spontanément à l'air.", anecdote: "Il est si sensible qu'il est capable de réagir violemment avec de la glace même à -100°C." },
+            { name: "Argentum", sym: "Ag", desc: "Métal précieux possédant la meilleure conductivité de tous.", anecdote: "Il possède de puissantes propriétés antibactériennes naturelles, utilisées depuis l'Antiquité pour conserver l'eau." },
+            { name: "Stannum", sym: "Sn", desc: "Métal gris très malléable utilisé pour former le bronze.", anecdote: "Lorsqu'on tord une barre d'étain pur, elle émet un crépitement distinct appelé le 'cri de l'étain', dû au frottement de ses cristaux internes." },
+            { name: "Stibium", sym: "Sb", desc: "Métalloïde brillant utilisé depuis l'Égypte antique.", anecdote: "Sous forme de sulfure d'antimoine, il composait le 'khôl', le tout premier fard à paupières noir utilisé par Cléopâtre." },
+            { name: "Iodum", sym: "I", desc: "Non-métal violet foncé indispensable à la thyroïde.", anecdote: "C'est l'élément clé de la Bétadine. En cas d'accident nucléaire, on sature la thyroïde en iode sain pour bloquer l'iode radioactif." },
+            { name: "Barium", sym: "Ba", desc: "Métal lourd et réactif utilisé comme agent de contraste en imagerie.", anecdote: "Bien que les sels de baryum soient toxiques, le sulfate de baryum est si insoluble qu'on peut l'avaler sans danger pour radiographier l'estomac." },
+            { name: "Platinum", sym: "Pt", desc: "Métal noble extrêmement dense, rare et inerte.", anecdote: "On l'utilise massivement en oncologie (Cisplatine) comme traitement de chimiothérapie pour bloquer la réplication des cellules cancéreuses." },
+            { name: "Aurum", sym: "Au", desc: "Métal noble inaltérable et malléable par excellence.", anecdote: "Il est tellement malléable qu'on peut étirer un seul gramme d'or en un fil de 3 kilomètres de long." },
+            { name: "Hydrargyrum", sym: "Hg", desc: "Le seul métal lourd à être liquide à température ambiante.", anecdote: "Son nom latin signifie 'argent liquide'. Il est si dense que le fer ou les pierres flottent à sa surface." },
+            { name: "Plumbum", sym: "Pb", desc: "Métal gris très dense, malléable et toxique (saturnisme).", anecdote: "Les Romains l'utilisaient pour leurs canalisations d'eau et pour sucrer leur vin, ignorant sa toxicité." }
+        ];
+
+        function generatePseudo() {
+            // Sélection aléatoire d'un élément complet
+            const elem = elements[Math.floor(Math.random() * elements.length)];
+            
+            // Récupère les 4 derniers chiffres du timestamp actuel
+            const uniqueTime = Date.now().toString().slice(-4); 
+            
+            const finalPseudo = elem.name + "_" + uniqueTime;
+            
+            // Affichage du pseudo
+            const display = document.getElementById("pseudoBox");
+            display.textContent = finalPseudo;
+            display.style.borderStyle = "solid";
+            display.style.backgroundColor = "rgba(16, 185, 129, 0.1)";
+            
+            // Affichage et remplissage du bloc d'infos
+            document.getElementById("elemName").textContent = elem.name;
+            document.getElementById("elemSymbol").textContent = elem.sym;
+            document.getElementById("elemDesc").textContent = elem.desc;
+            document.getElementById("elemAnacdote").innerHTML = "<strong>Anecdote :</strong> " + elem.anecdote;
+            document.getElementById("infoBox").style.display = "block";
+
+            // Copie automatique dans le presse-papier
+            navigator.clipboard.writeText(finalPseudo).then(() => {
+                const toast = document.getElementById("copyToast");
+                toast.style.display = "block";
+                
+                // Le message disparaît automatiquement après 2,5 secondes
+                // setTimeout(() => {
+                //     toast.style.display = "none";
+                // }, 2500);
+            }).catch(err => {
+                console.error("Erreur lors de la copie : ", err);
+            });
+        }
+    </script>
+</body>
+</html>
